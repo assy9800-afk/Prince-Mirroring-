@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prince Mirroring | اللوحة الشاملة</title>
+    <style>
+        :root { --gold: #ffd700; --dark: #0a0a0a; --gray: #1a1a1a; --error: #ff4444; }
+        body { background: var(--dark); color: white; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        .setup-card { background: var(--gray); padding: 30px; border-radius: 20px; border: 2px solid var(--gold); text-align: center; box-shadow: 0 0 30px rgba(255, 215, 0, 0.1); width: 85%; max-width: 450px; }
+        h1 { color: var(--gold); margin-bottom: 20px; font-size: 22px; }
+        .choice-btn { background: transparent; border: 2px solid #444; color: white; padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.3s; width: 100%; margin: 10px 0; font-size: 16px; font-weight: bold; }
+        .choice-btn:hover { border-color: var(--gold); background: rgba(255, 215, 0, 0.1); }
+        #iphone-view, #pc-view { display: none; }
+        .radar { width: 80px; height: 80px; border: 3px solid var(--gold); border-radius: 50%; margin: 20px auto; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+        .status-msg { font-size: 14px; color: #aaa; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="selection-view" class="setup-card">
+        <h1>👑 PRINCE MIRRORING</h1>
+        <p>اختر دور الجهاز الحالي:</p>
+        <button class="choice-btn" onclick="showView('iphone')">📱 أنا هاتف (iPhone 8 Plus)</button>
+        <button class="choice-btn" onclick="showView('pc')">💻 أنا حاسوب (PC Windows)</button>
+    </div>
+
+    <div id="iphone-view" class="setup-card">
+        <h1>البحث عن حاسوبك...</h1>
+        <div class="radar"></div>
+        <p class="status-msg">تأكد من فتح الموقع على الحاسوب أيضاً</p>
+        <button class="choice-btn" onclick="connectBluetooth()">🔗 ابدأ الاتصال الآن</button>
+        <button onclick="location.reload()" style="background:none; border:none; color:var(--error); cursor:pointer; margin-top:10px;">إلغاء</button>
+    </div>
+
+    <div id="pc-view" class="setup-card">
+        <h1>انتظار التحكم...</h1>
+        <div style="font-size: 50px; margin: 20px;">⏳</div>
+        <p>افتح الموقع من متصفح <b>Bluefy</b> على الآيفون واضغط "اتصال".</p>
+        <div id="pc-status" class="status-msg">حالة الاستعداد: نشط ✅</div>
+        <button onclick="location.reload()" style="background:none; border:none; color:var(--error); cursor:pointer; margin-top:10px;">رجوع</button>
+    </div>
+
+    <script>
+        function showView(view) {
+            document.getElementById('selection-view').style.display = 'none';
+            if(view === 'iphone') {
+                document.getElementById('iphone-view').style.display = 'block';
+            } else {
+                document.getElementById('pc-view').style.display = 'block';
+            }
+        }
+
+        async function connectBluetooth() {
+            // فحص دعم البلوتوث (خاصة لمتصفح Bluefy)
+            if (!navigator.bluetooth) {
+                alert("⚠️ تنبيه يا برنس: متصفح Safari لا يدعم هذا النظام. من فضلك افتح الرابط داخل تطبيق Bluefy.");
+                return;
+            }
+
+            try {
+                // طلب الاتصال بأي جهاز بلوتوث قريب (الكمبيوتر)
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true
+                });
+                
+                alert("✅ تم الربط بنجاح مع: " + device.name + "\nيمكنك الآن بدء بث الشاشة عبر AirPlay.");
+                
+            } catch (error) {
+                console.error(error);
+                if (error.name === 'NotFoundError') {
+                    alert("لم يتم اختيار أي جهاز.");
+                } else {
+                    alert("حدث خطأ أثناء الاتصال: " + error.message);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
